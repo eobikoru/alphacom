@@ -9,7 +9,25 @@ import { X } from "lucide-react"
 
 const PRICE = "₦27,000"
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.com"
-const OFFER_NOTE = "20,000mAh power bank + free hand fan"
+const PROMOTION_ID = "67fd6706-ce0b-4b18-aa1f-449d72906c7e"
+
+const OFFERS = [
+  {
+    value: "BUY POWER BANK PLUS FAN PLUS FREE DELIVERY= 27,000",
+    label: "Buy power bank plus fan plus free delivery",
+    price: "₦27,000",
+  },
+  {
+    value: "GET 2 POWER BANK GET TWO FAN PLUS DELIVERY FOR 48,000",
+    label: "Get 2 power banks and two fans, plus delivery",
+    price: "₦48,000",
+  },
+  {
+    value: "GET POWER BANK PLUS FREE DELIVERY= 25000",
+    label: "Get power bank plus free delivery",
+    price: "₦25,000",
+  },
+] as const
 type TimeLeft = { days: string; hours: string; minutes: string; seconds: string }
 
 const shots = [
@@ -214,8 +232,10 @@ export function PromotionLanding() {
   const [email, setEmail] = useState("")
   const [address, setAddress] = useState("")
   const [note, setNote] = useState("")
+  const [offer, setOffer] = useState<string>(OFFERS[0].value)
   const [error, setError] = useState("")
   const [submitting, setSubmitting] = useState(false)
+  const selectedOffer = OFFERS.find((item) => item.value === offer) ?? OFFERS[0]
 
   const scrollToOrder = () => {
     document.getElementById("order")?.scrollIntoView({ behavior: "smooth", block: "start" })
@@ -233,6 +253,10 @@ export function PromotionLanding() {
       setError("Enter a Nigerian phone number, such as 0803…")
       return
     }
+    if (!OFFERS.some((item) => item.value === offer)) {
+      setError("Choose an offer.")
+      return
+    }
 
     setSubmitting(true)
     setError("")
@@ -246,7 +270,9 @@ export function PromotionLanding() {
           phone: trimmedPhone,
           ...(email.trim() ? { email: email.trim() } : {}),
           ...(address.trim() ? { address: address.trim() } : {}),
-          note: extra ? `${OFFER_NOTE}. ${extra}` : OFFER_NOTE,
+          offer,
+          ...(extra ? { note: extra } : {}),
+          promotion_id: PROMOTION_ID,
         }),
       })
       const json = await response.json().catch(() => null)
@@ -424,13 +450,43 @@ export function PromotionLanding() {
           >
             <div className="flex items-center justify-between gap-4 border-b border-stone-200 bg-[#F7F4F5] px-6 py-5 sm:px-8">
               <div>
-                <p className="text-sm font-medium">Power bank + free hand fan</p>
-                <p className="mt-1 text-xs text-stone-500">Free delivery within Lagos</p>
+                <p className="text-sm font-medium">{selectedOffer.label}</p>
+                <p className="mt-1 text-xs text-stone-500">Delivery within Lagos</p>
               </div>
-              <p className="text-2xl font-semibold tracking-tight text-[#0F8A4B]">{PRICE}</p>
+              <p className="text-2xl font-semibold tracking-tight text-[#0F8A4B]">{selectedOffer.price}</p>
             </div>
             <div className="px-6 py-7 sm:px-8">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <fieldset>
+                <legend className="text-sm font-medium">Choose your offer</legend>
+                <div className="mt-3 space-y-2">
+                  {OFFERS.map((item) => {
+                    const active = offer === item.value
+                    return (
+                      <label
+                        key={item.value}
+                        className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 ${
+                          active ? "border-[#8E1B2C] bg-[#FFF8F9]" : "border-stone-200 bg-[#F7F8FA]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="offer"
+                          value={item.value}
+                          checked={active}
+                          onChange={() => setOffer(item.value)}
+                          className="mt-1 accent-[#8E1B2C]"
+                          required
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-medium leading-5">{item.value}</span>
+                          <span className="mt-1 block text-sm font-semibold text-[#0F8A4B]">{item.price}</span>
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium" htmlFor="lead-name">
                   Name
                   <input
