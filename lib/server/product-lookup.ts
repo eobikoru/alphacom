@@ -50,7 +50,10 @@ function toSummary(product: ApiProduct): ProductSummary {
 }
 
 async function fetchJson(path: string) {
-  const response = await fetch(`${API_BASE}${path}`, { cache: "no-store", headers: { Accept: "application/json" } })
+  const response = await fetch(`${API_BASE}${path}`, {
+    next: { revalidate: 600 },
+    headers: { Accept: "application/json" },
+  })
   if (!response.ok) throw new Error(`Product API ${path} responded ${response.status}`)
   return response.json()
 }

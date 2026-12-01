@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react"
 import { usePathname } from "next/navigation"
 import * as Dialog from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
+import { AlphacomLogo } from "@/components/alphacom-logo"
 import { useAuth } from "@/hooks/use-auth"
 
 export const NEWSLETTER_PROMPT_KEY = "alphacom-newsletter-prompt"
@@ -164,10 +165,14 @@ export function NewsletterWelcome() {
         <Dialog.Content className="fixed left-1/2 top-1/2 z-[110] max-h-[min(100%-2rem,40rem)] w-[min(100%-1.5rem,58rem)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[28px] border border-stone-200/80 bg-white shadow-[0_28px_90px_-32px_rgba(28,25,23,0.55)] outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 dark:border-white/10 dark:bg-stone-950">
           <div className="grid max-h-[min(100vh-2rem,40rem)] sm:min-h-[30rem] sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
             <aside className="relative flex items-center gap-3 bg-[#8E1B2C] px-5 py-5 text-white sm:flex-col sm:items-center sm:justify-center sm:gap-5 sm:px-8 sm:py-10">
-              <img src="/alpd.png" alt="Alphacom" className="hidden h-10 w-auto sm:block" />
+              <span className="hidden pt-2 sm:inline-flex">
+                <AlphacomLogo src="/alpd.png" className="h-10 w-auto" width={120} height={40} />
+              </span>
               <InboxIllustration className="h-20 w-24 shrink-0 sm:h-64 sm:w-full" />
               <div className="min-w-0 sm:mt-2">
-                <img src="/alpd.png" alt="Alphacom" className="mb-1 h-7 w-auto sm:hidden" />
+                <span className="mb-1 inline-flex pt-1 sm:hidden">
+                  <AlphacomLogo src="/alpd.png" className="h-7 w-auto" width={90} height={28} />
+                </span>
                 <p className="mt-1 text-sm font-medium leading-snug text-white sm:mt-3 sm:text-[1.35rem] sm:leading-tight">
                   Deals, launches, and notes worth opening.
                 </p>

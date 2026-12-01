@@ -21,6 +21,7 @@ import { searchProducts as searchProductsApi, type ProductSearchHit } from "@/li
 import { searchIncludes } from "@/lib/site"
 import { productHref } from "@/lib/product-url"
 import { useAppSelector } from "@/store/hooks"
+import { AlphacomLogo } from "@/components/alphacom-logo"
 interface ModernHeaderProps {
   blackNavbar?: boolean
 }
@@ -247,16 +248,17 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
       </div>
 
       {/* Main header */}
-      <div className="container mx-auto px-4 py-4">
+      <div className="container mx-auto px-4 py-5">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" onClick={handleNavClick} className="flex items-center gap-2">
-            {isDark ? (
-             <img src="/alpd.png" alt="Alphacom" width="120" height="48" className="h-12 w-auto" />
-            ) : (
-              <img src="/alpw1.png" alt="Alphacom" width="120" height="48" className="h-12 w-auto" />
-              
-            )}
+          <Link href="/" onClick={handleNavClick} className="flex items-center gap-2 overflow-visible pt-1">
+            <AlphacomLogo
+              src={isDark ? "/alpd.png" : "/alpw1.png"}
+              width={120}
+              height={48}
+              className="h-12 w-auto"
+              priority
+            />
           </Link>
 
           {/* Search - categories, subcategories, products (desktop; hidden on landing so one search shows below for all devices) */}
@@ -652,7 +654,12 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
               }`}
             >
               <div className="flex items-center justify-between border-b border-stone-200 px-5 py-4 dark:border-white/10">
-                <img src={isDark ? "/alpd.png" : "/alpw1.png"} alt="Alphacom" width="80" height="32" className="h-8 w-auto" />
+                <AlphacomLogo
+                  src={isDark ? "/alpd.png" : "/alpw1.png"}
+                  width={80}
+                  height={32}
+                  className="h-8 w-auto"
+                />
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}

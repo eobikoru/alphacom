@@ -2,7 +2,7 @@ import { SITE_URL } from "@/lib/site"
 import { productHref } from "@/lib/product-url"
 import { getAllProductSummaries, type ProductSummary } from "@/lib/server/product-lookup"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 const xmlEscape = (value: string): string =>
   value

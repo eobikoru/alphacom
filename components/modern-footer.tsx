@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { rememberNewsletterPrompt } from "@/components/newsletter-welcome"
 import { getCategoriesWithProducts, type CategoryWithProducts } from "@/lib/api/categories"
 import { Skeleton } from "@/components/ui/skeleton"
+import { AlphacomLogo } from "@/components/alphacom-logo"
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -138,13 +139,14 @@ export function ModernFooter() {
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Company Info */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2">
-            {isDark ? (
-             <img src="/alphacomblacklogo.png" alt="AlphaCom Online" width="160" height="80" className="h-[5rem] w-auto" />
-            ) : (
-              <img src="/alphacomwhitelogo.png" alt="AlphaCom Online" width="160" height="80" className="h-[5rem] w-auto" />
-              
-            )}
+            <div className="flex items-center gap-2 pt-3">
+              <AlphacomLogo
+                src={isDark ? "/alphacomblacklogo.png" : "/alphacomwhitelogo.png"}
+                alt="AlphaCom Online"
+                width={160}
+                height={80}
+                className="h-[5rem] w-auto"
+              />
             </div>
             <p className="text-muted-foreground text-sm">
               Your trusted partner for premium technology products with 100% warranty and exceptional customer service.

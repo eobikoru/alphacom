@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { AlphacomLogo } from "@/components/alphacom-logo"
 import { SITE_URL } from "@/lib/site"
 
 const title = "Thank you. Your order request has been received."
@@ -26,8 +27,8 @@ export default function PromotionThankYouPage() {
     <main className="min-h-screen bg-[#F0F4F8] text-stone-950">
       <header className="border-b border-stone-200/70 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center px-5 py-3.5 sm:px-8">
-          <Link href="/" aria-label="Alphacom Online home">
-            <Image src="/alpw1.png" alt="Alphacom" width={180} height={48} className="h-10 w-auto" priority />
+          <Link href="/" aria-label="Alphacom Online home" className="pt-2">
+            <AlphacomLogo src="/alpw1.png" width={180} height={48} className="h-10 w-auto" priority />
           </Link>
         </div>
       </header>
