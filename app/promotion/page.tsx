@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import { PromotionLanding } from "@/components/promotion-landing"
 import { SITE_URL } from "@/lib/site"
 
-const title = "20,000mAh Power Bank + Free Electric Hand Fan for ₦27,000"
+const title = "Power Bank Promotion | 20,000mAh Remax Bundle for ₦27,000"
 const description =
-  "Get a 20,000mAh power bank and a portable electric hand fan free for ₦27,000. Free delivery on this Alphacom Online bundle from Computer Village, Ikeja, Lagos."
+  "Alphacom Online power bank promotion: get a 20,000mAh Remax power bank with free delivery offers from ₦25,000. Separate from our December LCD drawing tablet promotion."
 
 export const metadata: Metadata = {
   title,

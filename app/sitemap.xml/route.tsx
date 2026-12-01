@@ -44,6 +44,7 @@ export async function GET(): Promise<Response> {
     { url: "/return-policy", priority: 0.4, changefreq: "monthly", lastmod: currentDate },
     { url: "/warranty", priority: 0.4, changefreq: "monthly", lastmod: currentDate },
     { url: "/promotion", priority: 0.8, changefreq: "weekly", lastmod: currentDate },
+    { url: "/promotion/tablets", priority: 0.8, changefreq: "weekly", lastmod: currentDate },
   ]
 
   const map = await shopMap()

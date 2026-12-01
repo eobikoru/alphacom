@@ -668,6 +668,12 @@ export function PromotionLanding() {
         <p className="text-2xl font-bold sm:text-3xl">Alphacom Online</p>
         <p className="mt-2 text-lg font-semibold text-stone-500 sm:text-xl">Your destination for genuine tech products you can count on.</p>
         <p className="mt-1 text-lg font-semibold text-stone-400 sm:text-xl">Computer Village, Ikeja, Lagos.</p>
+        <p className="mt-4 text-base font-medium text-stone-400">
+          Looking for December drawing tablets?{" "}
+          <Link href="/promotion/tablets" className="font-bold text-[#8E1B2C] underline-offset-2 hover:underline">
+            Open that promotion
+          </Link>
+        </p>
       </footer>
 
       {activePhoto !== null ? (
