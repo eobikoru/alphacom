@@ -38,19 +38,19 @@ const shots = [
     label: "Power bank",
   },
   {
-    src: "/promotion/hand-fan.jpg",
-    alt: "Portable electric hand fan on its stand",
-    label: "Free fan",
-  },
-  {
     src: "/promotion/power-bank.jpg",
     alt: "Black Remax power bank with a digital battery display",
     label: "Close-up",
   },
   {
-    src: "/promotion/power-bank-pack.jpg",
-    alt: "Remax 20,000mAh power bank box, front view",
-    label: "Pack",
+    src: "/promotion/power-bank-scene.jpg",
+    alt: "Black Remax power bank on a display stand",
+    label: "Display",
+  },
+  {
+    src: "/promotion/power-bank-studio.jpg",
+    alt: "Black Remax power bank studio shot",
+    label: "Studio",
   },
 ] as const
 
