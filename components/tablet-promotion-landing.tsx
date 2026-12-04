@@ -235,7 +235,11 @@ function OfferUrgency({ onReserve }: { onReserve: () => void }) {
   )
 }
 
-export function TabletPromotionLanding() {
+export function TabletPromotionLanding({
+  thankYouPath = "/promotion/tablets/thank-you",
+}: {
+  thankYouPath?: string
+} = {}) {
   const router = useRouter()
   const [shot, setShot] = useState(0)
   const [name, setName] = useState("")
@@ -295,7 +299,7 @@ export function TabletPromotionLanding() {
         setError(leadError(json))
         return
       }
-      router.push("/promotion/tablets/thank-you")
+      router.push(thankYouPath)
     } catch {
       setError("We couldn't send your request. Check your connection and try again.")
     } finally {
@@ -589,12 +593,6 @@ export function TabletPromotionLanding() {
           Your destination for genuine tech products you can count on.
         </p>
         <p className="mt-1 text-lg font-semibold text-stone-400 sm:text-xl">Computer Village, Ikeja, Lagos.</p>
-        <p className="mt-4 text-base font-medium text-stone-400">
-          Looking for the power bank offer?{" "}
-          <Link href="/promotion" className="font-bold text-[#8E1B2C] underline-offset-2 hover:underline">
-            Open that promotion
-          </Link>
-        </p>
       </footer>
     </div>
   )
