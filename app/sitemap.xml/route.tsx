@@ -1,4 +1,5 @@
 import { getBrandsFromCategories, type CategoryWithProducts } from "@/lib/api/categories"
+import { FEATURED_BRANDS } from "@/lib/brands"
 import { SITE_URL } from "@/lib/site"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.com"
@@ -45,17 +46,32 @@ export async function GET(): Promise<Response> {
     { url: "/warranty", priority: 0.4, changefreq: "monthly", lastmod: currentDate },
     { url: "/promotion", priority: 0.8, changefreq: "weekly", lastmod: currentDate },
     { url: "/promotion/tablets", priority: 0.8, changefreq: "weekly", lastmod: currentDate },
+    { url: "/flash-sales", priority: 0.8, changefreq: "hourly", lastmod: currentDate },
+    { url: "/top-sales", priority: 0.8, changefreq: "daily", lastmod: currentDate },
   ]
 
   const map = await shopMap()
 
-  // Every brand we actually sell, so a search for that brand can find the shelf.
-  const brandUrls = map.brands.map((brand) => ({
-    url: `/brands/${encodeURIComponent(brand)}`,
+  // Prefer the fixed homepage brand shelf slugs, then any extra brands from catalogue.
+  const featuredBrandUrls = FEATURED_BRANDS.map((brand) => ({
+    url: `/brands/${brand.slug}`,
     priority: 0.9,
     changefreq: "weekly" as const,
     lastmod: currentDate,
   }))
+  const featuredSlugs = new Set(featuredBrandUrls.map((item) => item.url.toLowerCase()))
+  const brandUrls = [
+    ...featuredBrandUrls,
+    ...map.brands
+      .map((brand) => `/brands/${encodeURIComponent(brand)}`)
+      .filter((url) => !featuredSlugs.has(url.toLowerCase()))
+      .map((url) => ({
+        url,
+        priority: 0.9,
+        changefreq: "weekly" as const,
+        lastmod: currentDate,
+      })),
+  ]
 
   const aisleUrls = map.aisles.map((aisle) => ({
     url: aisle.url,

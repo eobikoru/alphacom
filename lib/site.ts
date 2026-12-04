@@ -1,14 +1,13 @@
+import { FEATURED_BRANDS } from "@/lib/brands"
+
 /** Canonical site URL for SEO, sitemaps, and Open Graph. */
 export const SITE_URL = "https://alphacomonline.com"
 
-/** Featured brands for SEO and sitemap (slug used in URL). Includes Aicon for search normalization. */
-export const SEO_BRANDS = [
-  { name: "Logitech", slug: "Logitech" },
-  { name: "Anker", slug: "Anker" },
-  { name: "Aicon", slug: "Aicon" },
-  { name: "Micropack", slug: "Micropack" },
-  { name: "SanDisk", slug: "SanDisk" },
-] as const
+/** Featured brands for SEO and sitemap (slug matches API /brand routes). */
+export const SEO_BRANDS = FEATURED_BRANDS.map((brand) => ({
+  name: brand.name,
+  slug: brand.slug,
+}))
 
 /**
  * Capitals, underscores, and hyphens are the same mark.
@@ -32,6 +31,6 @@ export function searchIncludes(haystack: string, query: string): boolean {
 export function getCanonicalSearchQuery(query: string): string {
   const q = query.trim().replace(/_+/g, "-").replace(/\s+/g, " ")
   if (!q) return q
-  const found = SEO_BRANDS.find((b) => b.slug.toLowerCase() === q.toLowerCase())
-  return found ? found.slug : q
+  const found = SEO_BRANDS.find((b) => b.slug.toLowerCase() === q.toLowerCase() || b.name.toLowerCase() === q.toLowerCase())
+  return found ? found.name : q
 }

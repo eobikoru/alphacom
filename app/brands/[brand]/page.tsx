@@ -10,7 +10,11 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.
 
 function canonicalBrand(slug: string) {
   const decoded = decodeURIComponent(slug)
-  return SEO_BRANDS.find((brand) => brand.slug.toLowerCase() === decoded.toLowerCase())?.name ?? decoded
+  return (
+    SEO_BRANDS.find(
+      (brand) => brand.slug.toLowerCase() === decoded.toLowerCase() || brand.name.toLowerCase() === decoded.toLowerCase(),
+    )?.name ?? decoded
+  )
 }
 
 async function fetchBrandProducts(name: string): Promise<Product[]> {

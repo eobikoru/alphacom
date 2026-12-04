@@ -1,34 +1,25 @@
 import type { Metadata } from "next"
-import { SITE_URL, SEO_BRANDS } from "@/lib/site"
-
-const BRAND_DESCRIPTIONS: Record<string, string> = {
-  Logitech:
-    "Buy genuine Logitech products at AlphaCom Online – mice, keyboards, webcams, headsets & more. Authorized Logitech partner in Computer Village Lagos with 100% warranty.",
-  Anker:
-    "Shop Anker chargers, power banks, cables & accessories at AlphaCom Online. Authorized Anker partner in Lagos with fast delivery across Nigeria.",
-  SanDisk:
-    "Buy SanDisk memory cards, USB drives & storage at AlphaCom Online. Authorized SanDisk partner in Computer Village Lagos. Genuine products, warranty.",
-  Micropack:
-    "Shop Micropack at AlphaCom Online, the authorized partner and official importer of Micropack in Nigeria. Computer Village, Lagos. Genuine products, warranty, and fast delivery.",
-}
+import { findFeaturedBrand } from "@/lib/brands"
+import { SITE_URL } from "@/lib/site"
 
 function getBrandMeta(brandSlug: string) {
+  const known = findFeaturedBrand(brandSlug)
   const decoded = decodeURIComponent(brandSlug)
-  const known = SEO_BRANDS.find((b) => b.slug.toLowerCase() === decoded.toLowerCase())
   const name = known?.name ?? decoded
+  const slug = known?.slug ?? decoded.toLowerCase()
   const description =
-    BRAND_DESCRIPTIONS[name] ??
+    known?.description ??
     `Shop ${name} products at AlphaCom Online – premium technology store in Computer Village Lagos. Genuine products, warranty & fast delivery.`
-  return { name, description }
+  return { name, slug, description, logoUrl: known?.logoUrl }
 }
 
 type Props = { params: { brand: string }; children: React.ReactNode }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { brand } = params
-  const { name, description } = getBrandMeta(brand)
+  const { name, slug, description, logoUrl } = getBrandMeta(brand)
   const title = `Buy ${name} in Lagos | AlphaCom Online`
-  const url = `${SITE_URL}/brands/${encodeURIComponent(name)}`
+  const url = `${SITE_URL}/brands/${encodeURIComponent(slug)}`
 
   return {
     title: { absolute: title },
@@ -47,7 +38,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       siteName: "AlphaCom Online",
       type: "website",
-      images: [{ url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: `${name} at AlphaCom Online` }],
+      images: [
+        {
+          url: logoUrl?.startsWith("http") ? logoUrl : `${SITE_URL}${logoUrl || "/og-image.jpg"}`,
+          width: 1200,
+          height: 630,
+          alt: `${name} at AlphaCom Online`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
@@ -61,10 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BrandLayout({ params, children }: Props) {
   const { brand } = params
-  const { name } = getBrandMeta(brand)
-  const description =
-    BRAND_DESCRIPTIONS[name] ?? `Shop ${name} products at AlphaCom Online – premium technology store in Lagos.`
-  const collectionUrl = `${SITE_URL}/brands/${encodeURIComponent(name)}`
+  const { name, slug, description } = getBrandMeta(brand)
+  const collectionUrl = `${SITE_URL}/brands/${encodeURIComponent(slug)}`
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -85,14 +81,8 @@ export default async function BrandLayout({ params, children }: Props) {
   }
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }}
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
       {children}
     </>
   )

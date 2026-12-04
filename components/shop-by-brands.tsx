@@ -1,36 +1,29 @@
 "use client"
 
 import Link from "next/link"
+import { SaleProductCard } from "@/components/sale-product-card"
+import { FEATURED_BRANDS } from "@/lib/brands"
+import { productHref } from "@/lib/product-url"
+import type { HomeBrand, HomeProduct } from "@/lib/server/homepage"
 
-export const FEATURED_BRANDS = [
-  {
-    name: "Logitech",
-    slug: "Logitech",
-    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/1/17/Logitech_logo.svg",
-  },
-  {
-    name: "Anker",
-    slug: "Anker",
-    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/9/9c/Anker_logo.svg",
-  },
-  {
-    name: "Aicon",
-    slug: "Aicon",
-    logoUrl: "/iacon.jpeg",
-  },
-  {
-    name: "Micropack",
-    slug: "Micropack",
-    logoUrl: "/mag.jpeg",
-  },
-  {
-    name: "SanDisk",
-    slug: "SanDisk",
-    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/5/5f/SanDisk_2024_logo.svg",
-  },
-]
+function shelves(brands: HomeBrand[]) {
+  return FEATURED_BRANDS.map((brand) => {
+    const match =
+      brands.find((item) => item.slug.toLowerCase() === brand.slug.toLowerCase()) ||
+      brands.find((item) => item.name.toLowerCase() === brand.name.toLowerCase())
+    return {
+      name: brand.name,
+      slug: match?.slug || brand.slug,
+      logoUrl: brand.logoUrl,
+      product_count: match?.product_count ?? 0,
+      products: match?.products ?? [],
+    }
+  })
+}
 
-export function ShopByBrands() {
+export function ShopByBrands({ brands = [] }: { brands?: HomeBrand[] }) {
+  const houses = shelves(brands)
+
   return (
     <section className="border-y border-stone-200/80 bg-[#f6f4f1] dark:border-white/10 dark:bg-stone-950">
       <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
@@ -50,7 +43,7 @@ export function ShopByBrands() {
 
         <div className="mt-10 overflow-hidden border border-stone-200/90 bg-white dark:border-white/10 dark:bg-[#171717]">
           <ul className="grid grid-cols-2 divide-x divide-y divide-stone-200/80 dark:divide-white/[0.08] sm:grid-cols-3 lg:grid-cols-5">
-            {FEATURED_BRANDS.map((brand) => (
+            {houses.map((brand) => (
               <li key={brand.slug}>
                 <Link
                   href={`/brands/${encodeURIComponent(brand.slug)}`}
@@ -59,7 +52,7 @@ export function ShopByBrands() {
                   <span className="flex h-14 w-full max-w-[9.5rem] items-center justify-center rounded-xl bg-[#f7f5f2] px-4 py-3 transition-colors duration-300 group-hover:bg-white dark:bg-white/[0.94] dark:group-hover:bg-white">
                     <img
                       src={brand.logoUrl}
-                      alt=""
+                      alt={`${brand.name} logo`}
                       width="160"
                       height="48"
                       loading="lazy"
@@ -67,15 +60,45 @@ export function ShopByBrands() {
                       className="h-8 w-auto max-w-full object-contain opacity-90 transition duration-500 ease-out group-hover:opacity-100"
                     />
                   </span>
-                  <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-stone-400 transition-colors duration-300 group-hover:text-stone-950 dark:text-stone-500 dark:group-hover:text-stone-100">
-                    {brand.name}
+                  <span className="text-center">
+                    <span className="block text-[10px] font-medium uppercase tracking-[0.22em] text-stone-400 transition-colors duration-300 group-hover:text-stone-950 dark:text-stone-500 dark:group-hover:text-stone-100">
+                      {brand.name}
+                    </span>
+                    <span className="mt-1 block text-[11px] text-stone-400 dark:text-stone-500">
+                      {brand.product_count} product{brand.product_count === 1 ? "" : "s"}
+                    </span>
                   </span>
                 </Link>
               </li>
             ))}
           </ul>
         </div>
+
+        <div className="mt-8 space-y-8">
+          {houses.map((brand) => (
+            <BrandProducts key={brand.slug} name={brand.name} slug={brand.slug} products={brand.products} />
+          ))}
+        </div>
       </div>
     </section>
+  )
+}
+
+function BrandProducts({ name, slug, products }: { name: string; slug: string; products: HomeProduct[] }) {
+  if (!products.length) return null
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h3 className="text-lg font-medium text-stone-950 dark:text-white">{name}</h3>
+        <Link href={`/brands/${encodeURIComponent(slug)}`} className="text-sm text-stone-500 hover:underline">
+          See all
+        </Link>
+      </div>
+      <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+        {products.map((product) => (
+          <SaleProductCard key={product.id} product={product} href={productHref(product)} itemsLeft={null} />
+        ))}
+      </div>
+    </div>
   )
 }
