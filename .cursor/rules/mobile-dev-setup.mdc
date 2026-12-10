@@ -1,0 +1,23 @@
+---
+description: AlphaCom mobile app stack and this Mac's already-installed dev setup
+alwaysApply: true
+---
+
+# AlphaCom mobile setup
+
+This Mac is already set up for the AlphaCom customer app. Do not reinstall these tools or walk through setup again unless a command fails.
+
+- Stack: Expo / React Native (one codebase for iOS and Android). Reuse the Next.js API layer, types, and cart/checkout rules. Do not start a Flutter or native Swift/Kotlin app.
+- Backend: `https://api.alphacomonline.com`. Design: Figma file **AlphaCom Mobile**.
+- Product spec and user stories (v1.0, 4 Dec 2026) already exist. Source: `docs/alphacom-mobile-product-spec.md`. PDF given to the user: `docs/AlphaCom-Mobile-Product-Specification.pdf`. Use these as the build brief. Do not rewrite them unless asked.
+- The Expo app lives outside this website repo, at `/Users/apple/alphacom-mobile`. Do not scaffold it again inside alphacom.
+
+Installed and verified (4 Dec 2026):
+
+- Node.js, npm, Git, Homebrew, CocoaPods
+- Watchman
+- Java 17 (Homebrew OpenJDK) at `/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`
+- Android Studio, SDK, `adb`. Emulators: `Medium_Phone_API_36.1`, `Pixel_6`
+- Xcode 26.3, command-line tools pointed at Xcode, iOS Simulator (iPhone 17 and iPhone 17 Pro). iOS 26.2 platform only; watchOS, tvOS, and visionOS were left out.
+
+`~/.zshrc` already exports `JAVA_HOME`, `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and the Android `PATH`. New terminals pick this up. Do not append those lines again.

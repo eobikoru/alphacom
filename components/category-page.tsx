@@ -64,7 +64,7 @@ export function CategoryPage({ categorySlug, selectedSubcategory, initialCategor
   const [allProducts, setAllProducts] = useState<any[]>(seeded?.products ?? [])
   const [searchHits, setSearchHits] = useState<ProductSearchHit[] | null>(null)
 
-  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
+  const { toggleWishlist, isInWishlist } = useWishlist()
   const { addItem, isInCart, getItemQuantity } = useCart()
 
   useEffect(() => {
@@ -187,21 +187,8 @@ export function CategoryPage({ categorySlug, selectedSubcategory, initialCategor
     return `₦${price.toLocaleString()}`
   }
 
-  const toggleWishlist = (product: any) => {
-    if (isInWishlist(product.id)) {
-      removeFromWishlist(product.id)
-      toast.success(`${product.name} has been removed from your wishlist`)
-    } else {
-      addToWishlist({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.image_url,
-        category: product.category,
-        brand: product.brand,
-      })
-      toast.success(`${product.name} has been added to your wishlist`)
-    }
+  const onToggleWishlist = (product: { id: string; name: string }) => {
+    void toggleWishlist({ id: product.id, name: product.name })
   }
 
   const handleAddToCart = (product: any) => {
@@ -462,7 +449,7 @@ export function CategoryPage({ categorySlug, selectedSubcategory, initialCategor
                   size="sm"
                   variant="secondary"
                   className="absolute left-2 top-2 h-8 w-8 rounded-full bg-background/90 p-0 hover:bg-background"
-                  onClick={() => toggleWishlist(product)}
+                  onClick={() => onToggleWishlist(product)}
                   aria-label={productInWishlist ? "Remove from wishlist" : "Add to wishlist"}
                 >
                   <Heart className={`h-3.5 w-3.5 ${productInWishlist ? "fill-[#8E1B2C] text-[#8E1B2C]" : ""}`} />

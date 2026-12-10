@@ -70,7 +70,7 @@ export function ProductDetailClient({ slug, productId, initialProduct = null }: 
 
   const isDark = useAppSelector((state) => state.theme.isDark)
   const { addItem, isInCart, getItemQuantity, total } = useCart()
-  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist()
+  const { toggleWishlist, isInWishlist } = useWishlist()
 
   useEffect(() => {
     if (initialProduct) return
@@ -131,23 +131,9 @@ export function ProductDetailClient({ slug, productId, initialProduct = null }: 
     window.setTimeout(() => window.dispatchEvent(new Event("open-cart-drawer")), 200)
   }
 
-  const toggleWishlist = () => {
+  const onToggleWishlist = () => {
     if (!product) return
-
-    if (isInWishlist(product.id)) {
-      removeFromWishlist(product.id)
-      toast.success(`${product.name} has been removed from your wishlist`)
-    } else {
-      addToWishlist({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.main_image || "",
-        category: categoryLabel(product.category),
-        brand: product.brand || "",
-      })
-      toast.success(`${product.name} has been added to your wishlist`)
-    }
+    void toggleWishlist({ id: product.id, name: product.name })
   }
 
   const pageBg = isDark ? "bg-gray-950" : "bg-[#F0F4F8]"
@@ -380,7 +366,7 @@ export function ProductDetailClient({ slug, productId, initialProduct = null }: 
               </Button>
 
               <Button
-                onClick={toggleWishlist}
+                onClick={onToggleWishlist}
                 variant="outline"
                 size="lg"
                 aria-label={productInWishlist ? "Remove from wishlist" : "Add to wishlist"}

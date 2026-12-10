@@ -3,7 +3,7 @@
 import { cdnImage } from "@/lib/image-url"
 import type React from "react"
 import { createPortal } from "react-dom"
-import { Search, User, Menu, X, MapPin, LogOut, Mail, Shield, ChevronDown, ChevronRight, Package, FolderTree, Layers, ShoppingBag, BookOpen } from "lucide-react"
+import { Search, User, Menu, X, MapPin, LogOut, Mail, Shield, ChevronDown, ChevronRight, Package, FolderTree, Layers, ShoppingBag, BookOpen, Heart } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -198,6 +198,16 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
   const handleOpenCart = () => {
     setIsUserMenuOpen(false)
     cartDrawerRef.current?.open()
+  }
+
+  const goToOrders = () => {
+    setIsUserMenuOpen(false)
+    router.push("/orders")
+  }
+
+  const goToWishlist = () => {
+    setIsUserMenuOpen(false)
+    router.push("/wishlist")
   }
 
   const getUserInitials = () => {
@@ -449,11 +459,18 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
                     {/* Menu Items */}
                     <div className="p-2 bg-popover">
                       <button
-                        onClick={handleOpenCart}
+                        onClick={goToOrders}
                         className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors text-left"
                       >
-                        <span className="text-base">📦</span>
+                        <Package className="h-4 w-4" />
                         <span>My Orders</span>
+                      </button>
+                      <button
+                        onClick={goToWishlist}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors text-left"
+                      >
+                        <Heart className="h-4 w-4" />
+                        <span>Wishlist</span>
                       </button>
                     </div>
 
