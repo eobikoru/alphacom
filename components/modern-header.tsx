@@ -394,17 +394,12 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
             <Link
               href="/blog"
               onClick={handleNavClick}
-              className={`relative flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-foreground ${
+              className={`flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-foreground ${
                 pathname?.startsWith("/blog") ? "text-foreground" : "text-muted-foreground"
               }`}
             >
               <BookOpen className="hidden h-4 w-4 text-foreground sm:block" />
               Blog
-              {!pathname?.startsWith("/blog") && (
-                <span className="pointer-events-none absolute -right-3 -top-4 animate-bounce rounded-full bg-red-600 px-1.5 py-0.5 text-[9px] font-bold uppercase leading-none tracking-wider text-white shadow-sm">
-                  New
-                </span>
-              )}
             </Link>
             <ThemeToggle />
 
@@ -749,6 +744,32 @@ export function ModernHeader({ blackNavbar }: ModernHeaderProps) {
 
               <nav className="mt-4 flex-1 overflow-y-auto px-3 pb-4">
                 <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#8E1B2C] dark:text-rose-300">
+                  Account
+                </p>
+                <Link
+                  href="/orders"
+                  onClick={handleNavClick}
+                  className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-stone-950 transition-colors hover:bg-stone-50 dark:text-white dark:hover:bg-white/5"
+                >
+                  <span className="flex items-center gap-2">
+                    <Package className="h-4 w-4 text-stone-400" />
+                    My Orders
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-stone-400" />
+                </Link>
+                <Link
+                  href="/wishlist"
+                  onClick={handleNavClick}
+                  className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium text-stone-950 transition-colors hover:bg-stone-50 dark:text-white dark:hover:bg-white/5"
+                >
+                  <span className="flex items-center gap-2">
+                    <Heart className="h-4 w-4 text-stone-400" />
+                    Wishlist
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-stone-400" />
+                </Link>
+
+                <p className="mt-4 px-3 pb-2 text-[11px] font-medium uppercase tracking-[0.22em] text-[#8E1B2C] dark:text-rose-300">
                   Categories
                 </p>
                 <Link
