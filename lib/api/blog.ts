@@ -9,6 +9,7 @@ export interface BlogTaxonomy {
 export interface BlogPostCard {
   id: string
   title: string
+  
   slug: string
   excerpt: string | null
   cover_image_url: string | null
