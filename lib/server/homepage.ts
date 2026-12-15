@@ -45,7 +45,7 @@ export interface HomeCategory {
 async function getJson<T>(path: string): Promise<T | null> {
   try {
     const response = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: 60 },
+      next: { revalidate: 1800 },
       headers: { Accept: "application/json" },
     })
     if (!response.ok) return null

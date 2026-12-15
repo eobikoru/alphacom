@@ -5,9 +5,7 @@ import type { Product } from "@/lib/api/products"
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.com"
 const PAGE_SIZE = 100
 const MAX_PAGES = 100
-const INDEX_TTL_MS = 10 * 60 * 1000
-// A slug that is missing from a fresh index only triggers a rebuild after this delay, so unknown URLs can't hammer the API.
-const MISS_REFRESH_MIN_AGE_MS = 60 * 1000
+const INDEX_TTL_MS = 60 * 60 * 1000
 
 export interface ProductSummary {
   id: string
@@ -51,7 +49,7 @@ function toSummary(product: ApiProduct): ProductSummary {
 
 async function fetchJson(path: string) {
   const response = await fetch(`${API_BASE}${path}`, {
-    next: { revalidate: 600 },
+    next: { revalidate: 3600 },
     headers: { Accept: "application/json" },
   })
   if (!response.ok) throw new Error(`Product API ${path} responded ${response.status}`)
@@ -96,13 +94,12 @@ async function getIndex(forceRefresh = false): Promise<ProductIndex> {
 }
 
 export async function findProductBySlug(slug: string): Promise<ProductSummary | null> {
-  const current = await getIndex()
-  const hit = current.bySlug.get(slug)
-  if (hit) return hit
-
-  if (Date.now() - current.builtAt < MISS_REFRESH_MIN_AGE_MS) return null
-  const refreshed = await getIndex(true)
-  return refreshed.bySlug.get(slug) ?? null
+  try {
+    const json = await fetchJson(`/api/v1/products/${encodeURIComponent(slug)}`)
+    return json?.data?.slug ? toSummary(json.data as ApiProduct) : null
+  } catch {
+    return null
+  }
 }
 
 function asProduct(raw: Record<string, unknown>): Product {

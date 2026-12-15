@@ -18,6 +18,8 @@ const HOME_TITLE = "AlphaCom Online | Computer Village, Lagos"
 const HOME_DESCRIPTION =
   "Shop earbuds, printer cables, Anker chargers, and laptop bags at No 3 Adepele Street, Computer Village, Ikeja. Warranty and delivery across Nigeria."
 
+export const revalidate = 1800
+
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: HOME_DESCRIPTION,
