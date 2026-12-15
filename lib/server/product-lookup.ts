@@ -14,6 +14,7 @@ export interface ProductSummary {
   slug: string
   name: string
   description: string
+  
   image: string | null
   inStock: boolean
 }
