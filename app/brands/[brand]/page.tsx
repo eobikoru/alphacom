@@ -7,6 +7,9 @@ import { productHref } from "@/lib/product-url"
 import { SEO_BRANDS, SITE_URL } from "@/lib/site"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.com"
+const PAGE_BATCH_SIZE = 5
+
+export const revalidate = 3600
 
 function canonicalBrand(slug: string) {
   const decoded = decodeURIComponent(slug)
@@ -18,20 +21,31 @@ function canonicalBrand(slug: string) {
 }
 
 async function fetchBrandProducts(name: string): Promise<Product[]> {
-  const products: Product[] = []
-  let page = 1
-  let totalPages = 1
-  while (page <= totalPages && page <= 10) {
+  const fetchPage = async (page: number): Promise<{ data?: Product[]; pagination?: { total_pages?: number } } | null> => {
     const response = await fetch(
       `${API_BASE}/api/v1/products/with-categories?search=${encodeURIComponent(name)}&per_page=100&page=${page}`,
       { next: { revalidate: 3600 }, headers: { Accept: "application/json" } },
     )
-    if (!response.ok) break
-    const json = await response.json()
-    products.push(...((json.data ?? []) as Product[]))
-    totalPages = json.pagination?.total_pages ?? 1
-    page += 1
+    if (!response.ok) return null
+    return response.json()
   }
+
+  const firstPage = await fetchPage(1)
+  if (!firstPage) return []
+  const totalPages = Math.min(Math.max(firstPage.pagination?.total_pages ?? 1, 1), 10)
+  const products = firstPage.data ?? []
+
+  for (let startPage = 2; startPage <= totalPages; startPage += PAGE_BATCH_SIZE) {
+    const pageNumbers = Array.from(
+      { length: Math.min(PAGE_BATCH_SIZE, totalPages - startPage + 1) },
+      (_, index) => startPage + index,
+    )
+    const pages = await Promise.all(pageNumbers.map(fetchPage))
+    for (const page of pages) {
+      products.push(...(page?.data ?? []))
+    }
+  }
+
   return products
 }
 

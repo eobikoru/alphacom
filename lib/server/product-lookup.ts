@@ -1,13 +1,14 @@
 import "server-only"
+import { unstable_cache } from "next/cache"
 import { cache } from "react"
 import type { Product } from "@/lib/api/products"
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.alphacomonline.com"
 const PAGE_SIZE = 100
 const MAX_PAGES = 100
-const INDEX_TTL_MS = 10 * 60 * 1000
-// A slug that is missing from a fresh index only triggers a rebuild after this delay, so unknown URLs can't hammer the API.
-const MISS_REFRESH_MIN_AGE_MS = 60 * 1000
+const PAGE_BATCH_SIZE = 5
+const INDEX_CACHE_TTL_SECONDS = 10 * 60
+const LOCAL_INDEX_TTL_MS = 60 * 1000
 
 export interface ProductSummary {
   id: string
@@ -59,35 +60,50 @@ async function fetchJson(path: string) {
   return response.json()
 }
 
-async function buildIndex(): Promise<ProductIndex> {
-  const bySlug = new Map<string, ProductSummary>()
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const json = await fetchJson(`/api/v1/products/with-categories?page=${page}&per_page=${PAGE_SIZE}`)
-    for (const product of (json.data ?? []) as ApiProduct[]) {
-      if (product.slug) bySlug.set(product.slug, toSummary(product))
+async function buildProductSummaries(): Promise<ProductSummary[]> {
+  const firstPage = await fetchJson(`/api/v1/products/with-categories?page=1&per_page=${PAGE_SIZE}`)
+  const totalPages = Math.min(Math.max(Number(firstPage.pagination?.total_pages) || 1, 1), MAX_PAGES)
+  const products = ((firstPage.data ?? []) as ApiProduct[]).filter((product) => product.slug).map(toSummary)
+
+  for (let startPage = 2; startPage <= totalPages; startPage += PAGE_BATCH_SIZE) {
+    const pageNumbers = Array.from(
+      { length: Math.min(PAGE_BATCH_SIZE, totalPages - startPage + 1) },
+      (_, index) => startPage + index,
+    )
+    const pages = await Promise.all(
+      pageNumbers.map((page) => fetchJson(`/api/v1/products/with-categories?page=${page}&per_page=${PAGE_SIZE}`)),
+    )
+    for (const page of pages) {
+      products.push(...((page.data ?? []) as ApiProduct[]).filter((product) => product.slug).map(toSummary))
     }
-    if (!json.pagination?.has_next) break
   }
-  return { bySlug, builtAt: Date.now() }
+
+  return products
 }
 
-async function getIndex(forceRefresh = false): Promise<ProductIndex> {
-  const isFresh = index && Date.now() - index.builtAt < INDEX_TTL_MS
-  if (index && isFresh && !forceRefresh) return index
+const getCachedProductSummaries = unstable_cache(buildProductSummaries, ["product-slug-index-v1"], {
+  revalidate: INDEX_CACHE_TTL_SECONDS,
+})
+
+async function getIndex(): Promise<ProductIndex> {
+  if (index && Date.now() - index.builtAt < LOCAL_INDEX_TTL_MS) return index
 
   if (!building) {
-    building = buildIndex()
-      .then((built) => {
-        index = built
-        return built
+    building = getCachedProductSummaries()
+      .then((products) => {
+        const refreshed = {
+          bySlug: new Map(products.map((product) => [product.slug, product])),
+          builtAt: Date.now(),
+        }
+        index = refreshed
+        return refreshed
       })
       .finally(() => {
         building = null
       })
   }
 
-  // Serve the previous index while a background refresh runs, unless nothing has been built yet.
-  if (index && !forceRefresh) return index
+  if (index) return index
   try {
     return await building
   } catch (error) {
@@ -98,12 +114,7 @@ async function getIndex(forceRefresh = false): Promise<ProductIndex> {
 
 export async function findProductBySlug(slug: string): Promise<ProductSummary | null> {
   const current = await getIndex()
-  const hit = current.bySlug.get(slug)
-  if (hit) return hit
-
-  if (Date.now() - current.builtAt < MISS_REFRESH_MIN_AGE_MS) return null
-  const refreshed = await getIndex(true)
-  return refreshed.bySlug.get(slug) ?? null
+  return current.bySlug.get(slug) ?? null
 }
 
 function asProduct(raw: Record<string, unknown>): Product {

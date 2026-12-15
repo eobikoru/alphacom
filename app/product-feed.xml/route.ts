@@ -5,6 +5,9 @@ import { productHref } from "@/lib/product-url"
 
 const MAX_PRODUCTS = 5000
 const PAGE_SIZE = 100
+const PAGE_BATCH_SIZE = 5
+
+export const revalidate = 3600
 
 const xmlEscape = (value: string): string =>
   value
@@ -23,18 +26,25 @@ const toAbsoluteImage = (image: string | null): string => {
 }
 
 async function getAllProducts(): Promise<Product[]> {
-  const allProducts: Product[] = []
-  let page = 1
-  let totalPages = 1
+  const firstPage = await getProductsWithCategories({ page: 1, per_page: PAGE_SIZE })
+  const maxPages = Math.ceil(MAX_PRODUCTS / PAGE_SIZE)
+  const totalPages = Math.min(Math.max(firstPage.pagination.total_pages, 1), maxPages)
+  const allProducts = firstPage.data.slice(0, MAX_PRODUCTS)
 
-  while (page <= totalPages && allProducts.length < MAX_PRODUCTS) {
-    const response = await getProductsWithCategories({ page, per_page: PAGE_SIZE })
-    allProducts.push(...response.data)
-    totalPages = response.pagination.total_pages
-    page += 1
+  for (let startPage = 2; startPage <= totalPages; startPage += PAGE_BATCH_SIZE) {
+    const pageNumbers = Array.from(
+      { length: Math.min(PAGE_BATCH_SIZE, totalPages - startPage + 1) },
+      (_, index) => startPage + index,
+    )
+    const pages = await Promise.all(
+      pageNumbers.map((page) => getProductsWithCategories({ page, per_page: PAGE_SIZE })),
+    )
+    for (const page of pages) {
+      allProducts.push(...page.data.slice(0, MAX_PRODUCTS - allProducts.length))
+    }
   }
 
-  return allProducts.slice(0, MAX_PRODUCTS)
+  return allProducts
 }
 
 function feedDescription(product: Product): string {
