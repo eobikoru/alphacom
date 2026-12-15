@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const url = `${SITE_URL}/blog/${params.slug}`
   try {
     const res = await fetch(`${API_URL}/api/v1/blog/posts/${encodeURIComponent(params.slug)}`, {
-      next: { revalidate: 1800 },
+      next: { revalidate: 300 },
     })
     if (!res.ok) throw new Error(`Blog post request failed: ${res.status}`)
     const { data: post }: BlogPostResponse = await res.json()

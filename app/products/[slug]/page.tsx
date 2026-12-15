@@ -8,8 +8,6 @@ import { isProductId, productHref } from "@/lib/product-url"
 import { micropackGtin } from "@/lib/micropack-barcodes"
 import { SITE_URL } from "@/lib/site"
 
-export const revalidate = 3600
-
 interface ProductPageProps {
   params: {
     slug: string

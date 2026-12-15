@@ -3,8 +3,6 @@ import { micropackGtin } from "@/lib/micropack-barcodes"
 import { SITE_URL } from "@/lib/site"
 import { productHref } from "@/lib/product-url"
 
-export const revalidate = 3600
-
 const MAX_PRODUCTS = 5000
 const PAGE_SIZE = 100
 
